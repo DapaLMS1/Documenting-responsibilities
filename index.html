@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Steriliser Fault Reporting Scenarios</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-dark-purple: #532A8C;
+            --brand-light-purple: #9D8ABB;
+            --brand-bright-green: #7ABF49;
+            --brand-light-green: #96BF78;
+            --brand-light-grey: #F2F2F2;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--brand-light-grey);
+        }
+        .step-button {
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+            border: 2px solid var(--brand-light-purple);
+        }
+        .step-button.active, .step-button:hover {
+            background-color: var(--brand-dark-purple);
+            border-color: var(--brand-dark-purple);
+            color: white;
+        }
+        .content-panel {
+            display: none;
+        }
+        .content-panel.active {
+            display: block;
+        }
+        .logbook-entry {
+            background-color: #fffff0; /* Ivory for a paper look */
+            border-left: 3px solid #ef4444; /* Red line like a margin */
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .nav-button {
+            background-color: var(--brand-light-green);
+            color: white;
+            transition: background-color 0.3s;
+        }
+        .nav-button:hover {
+            background-color: var(--brand-bright-green);
+        }
+        .nav-button:disabled {
+            background-color: #d1d5db; /* gray-300 */
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="activity-container" class="w-full max-w-5xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        
+        <div class="text-center mb-6">
+            <h1 class="text-2xl sm:text-3xl font-bold" style="color: var(--brand-dark-purple);">Fault Documentation & Reporting</h1>
+            <p class="text-slate-600 mt-2">Work through the different scenarios to see how to document and report steriliser faults.</p>
+        </div>
+
+        <!-- Scenario Section -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 mb-6">
+            <div class="flex justify-between items-center mb-3">
+                <h2 id="scenario-title" class="text-xl font-bold text-slate-700"></h2>
+                <span id="scenario-counter" class="text-sm font-semibold text-slate-500"></span>
+            </div>
+            <p id="scenario-description" class="text-slate-600"></p>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-8">
+            <!-- Steps Navigation -->
+            <aside class="w-full md:w-1/3">
+                <h3 class="text-lg font-semibold text-slate-700 mb-4">Process Flow:</h3>
+                <div id="steps-nav" class="space-y-3">
+                    <!-- Step buttons will be inserted here -->
+                </div>
+            </aside>
+
+            <!-- Content Display -->
+            <main class="w-full md:w-2/3">
+                <div id="content-area">
+                    <!-- Content panels will be inserted here -->
+                </div>
+            </main>
+        </div>
+        
+        <!-- Navigation Buttons -->
+        <div class="mt-8 flex justify-between items-center">
+            <button id="prev-btn" class="nav-button font-bold py-2 px-6 rounded-lg">Previous</button>
+            <button id="next-btn" class="nav-button font-bold py-2 px-6 rounded-lg">Next</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DATA ---
+            const scenarios = [
+                {
+                    title: "Scenario 1: Indicator Failure",
+                    situation: "You have just run a cycle in an autoclave. Upon opening the door, you notice the chemical indicator strip inside a critical instrument pack has <strong>failed to change colour</strong>, and the packs feel <strong>slightly damp</strong>.",
+                    logbook: {
+                        machine: "Autoclave 2",
+                        cycle: "214",
+                        description: "Cycle completed but internal chemical indicator failed. Packs feel damp.",
+                        action: "Load quarantined. Machine taken out of service."
+                    }
+                },
+                {
+                    title: "Scenario 2: Cycle Aborts",
+                    situation: "During a cycle, an autoclave suddenly stops and beeps loudly. The display shows <strong>'Error Code 04: Pressure Sensor Fault'</strong>. The cycle did not complete.",
+                    logbook: {
+                        machine: "Autoclave 1",
+                        cycle: "88",
+                        description: "Cycle aborted mid-way. Display shows 'Error Code 04: Pressure Sensor Fault'.",
+                        action: "Load quarantined. Machine powered off and taken out of service."
+                    }
+                },
+                {
+                    title: "Scenario 3: Visible Steam Leak",
+                    situation: "While an autoclave is running, you notice a small but steady stream of <strong>steam escaping from the top of the door seal</strong>. You can hear a faint hissing sound.",
+                    logbook: {
+                        machine: "Autoclave 3",
+                        cycle: "155",
+                        description: "Visible steam leak from top of door gasket during pressurisation. Hissing sound present.",
+                        action: "Cycle manually aborted. Load quarantined. Machine taken out of service."
+                    }
+                },
+                {
+                    title: "Scenario 4: Unreadable Printout",
+                    situation: "A cycle on an autoclave has finished successfully according to the display. However, the cycle printout is <strong>faded and completely unreadable</strong>. There is no valid proof of process.",
+                    logbook: {
+                        machine: "Autoclave 4",
+                        cycle: "301",
+                        description: "Cycle completed, but cycle printout is faded and illegible. No proof of process.",
+                        action: "Load quarantined as cycle cannot be verified. Machine taken out of service."
+                    }
+                }
+            ];
+
+            const processData = [
+                { id: 1, title: "Step 1: Immediate Action", content: `...` },
+                { id: 2, title: "Step 2: Document the Fault", content: `...` },
+                { id: 3, title: "Step 3: Internal Reporting", content: `...` },
+                { id: 4, title: "Step 4: Organising Repairs", content: `...` }
+            ];
+
+            let currentScenarioIndex = 0;
+
+            // --- DOM ELEMENTS ---
+            const stepsNav = document.getElementById('steps-nav');
+            const contentArea = document.getElementById('content-area');
+            const scenarioTitle = document.getElementById('scenario-title');
+            const scenarioDescription = document.getElementById('scenario-description');
+            const scenarioCounter = document.getElementById('scenario-counter');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+
+            // --- FUNCTIONS ---
+            function initializeLayout() {
+                // Create the static parts of the layout once
+                processData.forEach((item, index) => {
+                    const stepButton = document.createElement('button');
+                    stepButton.className = 'step-button w-full text-left font-semibold p-4 rounded-lg';
+                    stepButton.textContent = item.title;
+                    stepButton.dataset.target = `content-${item.id}`;
+                    stepsNav.appendChild(stepButton);
+
+                    const contentPanel = document.createElement('div');
+                    contentPanel.id = `content-${item.id}`;
+                    contentPanel.className = 'content-panel border border-slate-200 rounded-xl p-6';
+                    contentArea.appendChild(contentPanel);
+                });
+
+                addStepListeners();
+            }
+
+            function renderScenario(index) {
+                const scenario = scenarios[index];
+                
+                // Update scenario display
+                scenarioTitle.textContent = scenario.title;
+                scenarioDescription.innerHTML = scenario.situation;
+                scenarioCounter.textContent = `Scenario ${index + 1} of ${scenarios.length}`;
+
+                // Update content for each step based on the new scenario
+                document.getElementById('content-1').innerHTML = `
+                    <h4 class="font-semibold text-lg text-slate-800 mb-2">Patient safety comes first.</h4>
+                    <ul class="list-disc list-inside text-slate-600 space-y-2">
+                        <li><strong>Do NOT use any instruments from the load.</strong> The entire load must be considered non-sterile.</li>
+                        <li><strong>Quarantine the entire load.</strong> Move all packs to a designated, clearly marked quarantine area.</li>
+                        <li><strong>Place an 'OUT OF SERVICE' sign</strong> on the autoclave immediately to prevent accidental use by another staff member.</li>
+                    </ul>
+                    <p class="mt-4 text-sm font-semibold text-red-600">Responsibility: The Operator (You)</p>`;
+                
+                document.getElementById('content-2').innerHTML = `
+                    <h4 class="font-semibold text-lg text-slate-800 mb-2">Create a clear and accurate record.</h4>
+                    <p class="text-slate-600 mb-4">In the machine's logbook or your practice's digital record system, document the following details immediately:</p>
+                    <div class="logbook-entry p-4 rounded-md text-sm text-slate-800">
+                        <p><strong>Date:</strong> 27/08/2025 &nbsp;&nbsp; <strong>Time:</strong> 15:02</p>
+                        <p><strong>Machine ID:</strong> ${scenario.logbook.machine}</p>
+                        <p><strong>Cycle No:</strong> ${scenario.logbook.cycle}</p>
+                        <p><strong>Fault Description:</strong> ${scenario.logbook.description}</p>
+                        <p><strong>Action Taken:</strong> ${scenario.logbook.action}</p>
+                        <p><strong>Operator:</strong> [Your Name]</p>
+                    </div>
+                    <p class="mt-4 text-sm font-semibold" style="color:var(--brand-dark-purple)">Responsibility: The Operator (You)</p>`;
+
+                document.getElementById('content-3').innerHTML = `
+                    <h4 class="font-semibold text-lg text-slate-800 mb-2">Communication is key.</h4>
+                    <p class="text-slate-600">Once the situation is secure and documented, you must escalate the issue within the practice.</p>
+                    <ul class="list-disc list-inside text-slate-600 space-y-2">
+                        <li>Verbally notify the <strong>Practice Manager</strong> or the designated <strong>Infection Control Lead</strong> immediately.</li>
+                        <li>Show them the entry you made in the fault logbook.</li>
+                        <li>Do not attempt to perform any technical repairs yourself.</li>
+                    </ul>
+                    <p class="mt-4 text-sm font-semibold" style="color:var(--brand-dark-purple)">Responsibility: The Operator (You) to report, and the Manager to acknowledge.</p>`;
+                
+                document.getElementById('content-4').innerHTML = `
+                    <h4 class="font-semibold text-lg text-slate-800 mb-2">Getting the equipment fixed.</h4>
+                    <p class="text-slate-600">The Practice Manager or delegated senior staff member is now responsible for arranging a professional repair.</p>
+                    <ul class="list-disc list-inside text-slate-600 space-y-2">
+                        <li>They will contact the authorised service technician for the machine.</li>
+                        <li>They will provide the technician with all the details from the logbook entry.</li>
+                        <li>They are responsible for ensuring the machine is not used until it has been repaired, tested, and officially cleared for service by the technician.</li>
+                    </ul>
+                    <p class="mt-4 text-sm font-semibold" style="color:var(--brand-dark-purple)">Responsibility: Practice Manager / Infection Control Lead</p>`;
+
+                // Set initial active step
+                stepsNav.querySelectorAll('.step-button').forEach((btn, i) => {
+                    btn.classList.toggle('active', i === 0);
+                });
+                contentArea.querySelectorAll('.content-panel').forEach((panel, i) => {
+                    panel.classList.toggle('active', i === 0);
+                });
+
+                // Update nav button states
+                prevBtn.disabled = index === 0;
+                nextBtn.disabled = index === scenarios.length - 1;
+            }
+
+            function addStepListeners() {
+                stepsNav.addEventListener('click', (e) => {
+                    if (e.target.matches('.step-button')) {
+                        const targetId = e.target.dataset.target;
+                        stepsNav.querySelectorAll('.step-button').forEach(btn => btn.classList.remove('active'));
+                        e.target.classList.add('active');
+                        contentArea.querySelectorAll('.content-panel').forEach(panel => panel.classList.remove('active'));
+                        document.getElementById(targetId).classList.add('active');
+                    }
+                });
+            }
+
+            // --- EVENT LISTENERS for Scenario Navigation ---
+            nextBtn.addEventListener('click', () => {
+                if (currentScenarioIndex < scenarios.length - 1) {
+                    currentScenarioIndex++;
+                    renderScenario(currentScenarioIndex);
+                }
+            });
+
+            prevBtn.addEventListener('click', () => {
+                if (currentScenarioIndex > 0) {
+                    currentScenarioIndex--;
+                    renderScenario(currentScenarioIndex);
+                }
+            });
+
+            // --- INITIALIZATION ---
+            initializeLayout();
+            renderScenario(currentScenarioIndex);
+        });
+    </script>
+</body>
+</html>
